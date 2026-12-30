@@ -6,11 +6,19 @@ Can a short login history tell me which sign-ins need a closer look? I’m build
 
 ## What works today
 
-Kraken Security displays login attempts, counts failures and flags possible brute-force activity. It raises an alert when **10 or more logins fail from the same IP address in a rolling 60-second window**.
+I can now import simulated login records from a text file, run a scan from the console menu and review the alerts. The detector flags an IP address when it reaches 10 failed logins in a rolling 60-second window.
 
-For example, 10 failures from one IP over 45 seconds trigger an alert. Split those same failures between two IPs, nine from one and one from the other, and neither triggers it. The total stays the same in both cases.
+The tricky part was keeping one alert per IP without missing a rise in severity. In one test I simulated a failed login every second for 55 seconds. The same alert went from Medium to High to Critical. The final result was **55 failures and one alert**.
 
-An alert gives me a pattern to investigate. It can’t tell me why the logins failed. The prototype currently stops after the first alert and works with simulated data only.
+## Recent manual checks
+
+| Test | What I saw |
+| --- | --- |
+| Three IPs with 10, 15 and 5 failures | Two alerts. The third IP stayed below the threshold. |
+| Three IPs with 10, 25 and 55 failures | One Medium, one High and one Critical alert. |
+| Import a file with 12 simulated logins | Two successes, ten failures and one Medium alert. |
+
+These checks use fictional data. An alert highlights activity to investigate. The prototype doesn’t monitor live accounts or block sign-ins.
 
 ## Manual tests · 29 December 2026
 
@@ -29,6 +37,8 @@ The one-second difference matters. At 59 seconds the first failure still counts.
 
 ## Development log
 
+**30 December 2026** — Tested the interactive menu, file import and automatic severity updates.
+
 **29 December 2026** — Added detection by IP address and tested the failure threshold, timing boundaries and successful logins.
 
 **28 December 2026** — Started modelling login events and collecting them in a C++ console prototype.
@@ -37,8 +47,8 @@ The one-second difference matters. At 59 seconds the first failure still counts.
 
 | Next feature | How I’ll check it |
 | --- | --- |
-| Multiple suspicious IPs | Flag each qualifying address once in the same run. |
-| Alert management | Review alerts together with the time and source of each one. |
+| Repeat imports | Load the same file twice and check that the totals stay the same. |
+| Report export | Compare a saved report with the alerts on screen. |
 | Account summaries | Keep counts separate when different accounts sign in between attempts. |
 | Input validation | Check empty and malformed records and explain rejected input. |
 | Import exported login logs | Compare the results with a reviewed, anonymised sample. |
@@ -46,4 +56,3 @@ The one-second difference matters. At 59 seconds the first failure still counts.
 ## Availability
 
 This repository contains public project notes. The source code is private. No executable or commercial release is available yet.
-
